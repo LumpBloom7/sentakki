@@ -186,6 +186,7 @@ public partial class DrawableHold : DrawableSentakkiLanedHitObject, IKeyBindingH
             return;
 
         // Reset both of these to ensure replays are sane
+        IsHitting.Value = false;
         releaseTime = double.MinValue;
     }
 
