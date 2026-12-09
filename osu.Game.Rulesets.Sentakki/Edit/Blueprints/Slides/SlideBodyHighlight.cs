@@ -134,10 +134,11 @@ public partial class SlideBodyHighlight : CompositeDrawable
     private void attemptHoverOverSegment()
     {
         SlideSegmentHighlight? target = null;
+        bool targetIsDragDot = false;
 
         foreach (var item in slideSegments.Reverse())
         {
-            // Any dragged segments is considered "hovered"
+            // Any dragged segments is considered "hovered", which gets absolute priority
             if (item.IsDragged)
             {
                 target = item;
@@ -148,9 +149,11 @@ public partial class SlideBodyHighlight : CompositeDrawable
                 continue;
 
             // If the user is explicitly pointing at the drag dot, prioritise that intent
-            if (item.DragDotHovered)
+            // This can get overriden by any dragged segment if encountered later
+            if (item.DragDotHovered && !targetIsDragDot)
             {
                 target = item;
+                targetIsDragDot = true;
             }
 
             // Pick the topmost item otherwise
