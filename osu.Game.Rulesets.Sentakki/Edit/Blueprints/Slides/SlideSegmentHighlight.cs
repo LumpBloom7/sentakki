@@ -319,16 +319,13 @@ public partial class SlideSegmentHighlight : CompositeDrawable, IHasContextMenu
         base.OnMouseUp(e);
     }
 
-    protected override bool OnHover(HoverEvent e)
+    public void Hover()
     {
         Colour = Color4.Orange;
         dragDot.ScaleTo(1.3f, 50);
-
-        // We don't "handle" the hover, allowing the blueprint container to accept click events
-        return false;
     }
 
-    protected override void OnHoverLost(HoverLostEvent e)
+    public void Unhover()
     {
         Colour = Color4.White;
         dragDot.ScaleTo(1.0f, 100);

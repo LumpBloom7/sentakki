@@ -4,6 +4,7 @@ using JetBrains.Annotations;
 using osu.Framework.Bindables;
 using osu.Framework.Graphics;
 using osu.Framework.Graphics.Containers;
+using osu.Framework.Input.Events;
 using osu.Game.Rulesets.Sentakki.Objects;
 using osu.Game.Rulesets.Sentakki.Objects.Drawables;
 using osu.Game.Rulesets.Sentakki.Objects.Drawables.Pieces.Slides;
@@ -25,7 +26,7 @@ public partial class SlideBodyHighlight : CompositeDrawable
     private readonly IBindable<int> versionBindable;
 
     public override bool ReceivePositionalInputAt(Vector2 screenSpacePos)
-        => slideSegments.Children.Any(c => c.ReceivePositionalInputAt(screenSpacePos));
+        => slideSegments.Children.Any(c => c.IsHovered);
 
     public SlideBodyHighlight(Slide slide, SlideBodyInfo slideBodyInfo)
     {
@@ -106,6 +107,7 @@ public partial class SlideBodyHighlight : CompositeDrawable
         newSegments.Reverse();
 
         slideSegments.Children = newSegments;
+        lastHovered = null;
     }
 
     public void UpdateFrom(DrawableSlideBody drawableObject)
@@ -120,5 +122,48 @@ public partial class SlideBodyHighlight : CompositeDrawable
             localStar.Rotation = dhoStar.Rotation;
             localStar.Position = dhoStar.Position;
         }
+    }
+
+    private SlideSegmentHighlight? lastHovered;
+
+    private void attemptHoverOverSegment()
+    {
+        foreach (var item in slideSegments.Reverse())
+        {
+            if (!item.IsHovered)
+                continue;
+
+            if (lastHovered == item)
+                return;
+
+            lastHovered?.Unhover();
+            item.Hover();
+
+            lastHovered = item;
+            return;
+        }
+
+        lastHovered?.Unhover();
+        lastHovered = null;
+    }
+
+    protected override bool OnMouseMove(MouseMoveEvent e)
+    {
+        attemptHoverOverSegment();
+
+        return base.OnMouseMove(e);
+    }
+
+    protected override bool OnHover(HoverEvent e)
+    {
+        attemptHoverOverSegment();
+
+        return base.OnHover(e);
+    }
+
+    protected override void OnHoverLost(HoverLostEvent e)
+    {
+        lastHovered?.Unhover();
+        lastHovered = null;
     }
 }
