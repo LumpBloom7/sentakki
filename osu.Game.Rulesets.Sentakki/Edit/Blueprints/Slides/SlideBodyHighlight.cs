@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using JetBrains.Annotations;
+using osu.Framework.Allocation;
 using osu.Framework.Bindables;
 using osu.Framework.Graphics;
 using osu.Framework.Graphics.Containers;
@@ -9,6 +10,7 @@ using osu.Game.Rulesets.Sentakki.Objects;
 using osu.Game.Rulesets.Sentakki.Objects.Drawables;
 using osu.Game.Rulesets.Sentakki.Objects.Drawables.Pieces.Slides;
 using osu.Game.Rulesets.Sentakki.Objects.SlidePath;
+using osu.Game.Screens.Edit;
 using osuTK;
 using osuTK.Graphics;
 
@@ -126,37 +128,58 @@ public partial class SlideBodyHighlight : CompositeDrawable
 
     private SlideSegmentHighlight? lastHovered;
 
+    [Resolved]
+    private EditorBeatmap beatmap { get; set; } = null!;
+
     private void attemptHoverOverSegment()
     {
+        SlideSegmentHighlight? target = null;
+
         foreach (var item in slideSegments.Reverse())
         {
+            // Any dragged segments is considered "hovered"
+            if (item.IsDragged)
+            {
+                target = item;
+                break;
+            }
+
             if (!item.IsHovered)
                 continue;
 
-            if (lastHovered == item)
-                return;
+            // If the user is explicitly pointing at the drag dot, prioritise that intent
+            if (item.DragDotHovered)
+            {
+                target = item;
+            }
 
-            lastHovered?.Unhover();
-            item.Hover();
-
-            lastHovered = item;
-            return;
+            // Pick the topmost item otherwise
+            target ??= item;
         }
 
+        if (lastHovered == target)
+            return;
+
         lastHovered?.Unhover();
-        lastHovered = null;
+        target?.Hover();
+
+        lastHovered = target;
     }
 
     protected override bool OnMouseMove(MouseMoveEvent e)
     {
-        attemptHoverOverSegment();
+        // HACK: We really only want to allow interactivity iff this is the only hitobject selected
+        if (beatmap.SelectedHitObjects.Count == 1)
+            attemptHoverOverSegment();
 
         return base.OnMouseMove(e);
     }
 
     protected override bool OnHover(HoverEvent e)
     {
-        attemptHoverOverSegment();
+        // HACK: We really only want to allow interactivity iff this is the only hitobject selected
+        if (beatmap.SelectedHitObjects.Count == 1)
+            attemptHoverOverSegment();
 
         return base.OnHover(e);
     }

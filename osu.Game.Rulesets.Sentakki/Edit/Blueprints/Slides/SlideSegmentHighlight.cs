@@ -52,12 +52,10 @@ public partial class SlideSegmentHighlight : CompositeDrawable, IHasContextMenu
     [UsedImplicitly]
     private readonly Bindable<int> slideLaneBindable;
 
+    public bool DragDotHovered => dragDot.IsHovered;
+
     public override bool ReceivePositionalInputAt(Vector2 screenSpacePos)
     {
-        // HACK: We really only want to allow interactivity iff this is the only hitobject selected
-        if (beatmap.SelectedHitObjects.Count != 1)
-            return false;
-
         if (IsDragged)
             return true;
 
@@ -87,7 +85,7 @@ public partial class SlideSegmentHighlight : CompositeDrawable, IHasContextMenu
                 Origin = Anchor.Centre,
                 Children =
                 [
-                    dragDot = new DotPiece
+                    dragDot = new DragDot
                     {
                         Y = -SentakkiPlayfield.INTERSECTDISTANCE,
                     },
@@ -286,6 +284,9 @@ public partial class SlideSegmentHighlight : CompositeDrawable, IHasContextMenu
 
     protected override bool OnMouseDown(MouseDownEvent e)
     {
+        if (!isHovered)
+            return false;
+
         if (e.Button != MouseButton.Middle)
             return base.OnMouseDown(e);
 
@@ -303,6 +304,9 @@ public partial class SlideSegmentHighlight : CompositeDrawable, IHasContextMenu
 
     protected override bool OnDragStart(DragStartEvent e)
     {
+        if (!isHovered)
+            return false;
+
         if (e.Button is not MouseButton.Left)
             return false;
 
@@ -319,16 +323,20 @@ public partial class SlideSegmentHighlight : CompositeDrawable, IHasContextMenu
         base.OnMouseUp(e);
     }
 
+    private bool isHovered;
+
     public void Hover()
     {
         Colour = Color4.Orange;
         dragDot.ScaleTo(1.3f, 50);
+        isHovered = true;
     }
 
     public void Unhover()
     {
         Colour = Color4.White;
         dragDot.ScaleTo(1.0f, 100);
+        isHovered = false;
     }
 
     private void handleDragEvent(Vector2 screenSpacePosition)
@@ -343,5 +351,10 @@ public partial class SlideSegmentHighlight : CompositeDrawable, IHasContextMenu
         int lane = (int)Math.Round((angle - 22.5f) / 45);
 
         changeEndLane(SentakkiExtensions.NormalizeLaneNumber(lane));
+    }
+
+    private partial class DragDot : DotPiece
+    {
+        public override bool HandlePositionalInput => true;
     }
 }
