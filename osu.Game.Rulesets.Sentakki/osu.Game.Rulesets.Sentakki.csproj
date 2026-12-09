@@ -15,7 +15,7 @@
     </PropertyGroup>
     <ItemGroup>
         <PackageReference Include="NUnit" Version="5.0.0" />
-        <PackageReference Include="ppy.osu.Game" Version="2026.1026.0" />
+        <PackageReference Include="ppy.osu.Game" Version="2026.1204.0" />
         <InternalsVisibleTo Include="osu.Game.Rulesets.Sentakki.Tests" />
     </ItemGroup>
 </Project>
