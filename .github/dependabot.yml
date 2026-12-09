@@ -3,5 +3,13 @@ updates:
 - package-ecosystem: nuget
   directory: "/"
   schedule:
-    interval: daily
+    interval: weekly
   open-pull-requests-limit: 10
+  groups:
+    development-dependencies:
+      patterns:
+        - "Microsoft.NET.Test.Sdk"
+        - "NUnit"
+        - "NUnit3TestAdapter"
+        - "jetbrains.resharper.globaltools"
+
