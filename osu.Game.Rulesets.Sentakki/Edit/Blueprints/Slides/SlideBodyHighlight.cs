@@ -1,13 +1,16 @@
 using System.Collections.Generic;
 using System.Linq;
 using JetBrains.Annotations;
+using osu.Framework.Allocation;
 using osu.Framework.Bindables;
 using osu.Framework.Graphics;
 using osu.Framework.Graphics.Containers;
+using osu.Framework.Input.Events;
 using osu.Game.Rulesets.Sentakki.Objects;
 using osu.Game.Rulesets.Sentakki.Objects.Drawables;
 using osu.Game.Rulesets.Sentakki.Objects.Drawables.Pieces.Slides;
 using osu.Game.Rulesets.Sentakki.Objects.SlidePath;
+using osu.Game.Screens.Edit;
 using osuTK;
 using osuTK.Graphics;
 
@@ -25,7 +28,7 @@ public partial class SlideBodyHighlight : CompositeDrawable
     private readonly IBindable<int> versionBindable;
 
     public override bool ReceivePositionalInputAt(Vector2 screenSpacePos)
-        => slideSegments.Children.Any(c => c.ReceivePositionalInputAt(screenSpacePos));
+        => slideSegments.Children.Any(c => c.IsHovered);
 
     public SlideBodyHighlight(Slide slide, SlideBodyInfo slideBodyInfo)
     {
@@ -106,6 +109,7 @@ public partial class SlideBodyHighlight : CompositeDrawable
         newSegments.Reverse();
 
         slideSegments.Children = newSegments;
+        lastHovered = null;
     }
 
     public void UpdateFrom(DrawableSlideBody drawableObject)
@@ -120,5 +124,95 @@ public partial class SlideBodyHighlight : CompositeDrawable
             localStar.Rotation = dhoStar.Rotation;
             localStar.Position = dhoStar.Position;
         }
+    }
+
+    private SlideSegmentHighlight? lastHovered;
+
+    [Resolved]
+    private EditorBeatmap beatmap { get; set; } = null!;
+
+    private void applySegmentHighlighting(bool releasing = false)
+    {
+        SlideSegmentHighlight? hoverTarget = null;
+        bool targetIsDragDot = false;
+
+        foreach (var item in slideSegments.Reverse())
+        {
+            // Any dragged segments is considered "hovered", which gets absolute priority
+            if (item.IsDragged)
+            {
+                hoverTarget = item;
+                break;
+            }
+
+            if (!item.IsHovered)
+                continue;
+
+            // If the user is explicitly pointing at the drag dot, prioritise that intent
+            // This can get overriden by any dragged segment if encountered later
+            if (item.DragDotHovered && !targetIsDragDot)
+            {
+                hoverTarget = item;
+                targetIsDragDot = true;
+            }
+
+            // Pick the topmost item otherwise
+            hoverTarget ??= item;
+        }
+
+        // Decrease opacity of slide segments that aren't being targeted, so the targetted one is better shown
+        foreach (var item in slideSegments)
+        {
+            if (item == hoverTarget)
+                item.Alpha = 1f;
+            else if (!releasing && (hoverTarget?.IsDragged ?? false))
+                item.Alpha = 0.15f;
+            else
+                item.Alpha = 0.3f;
+        }
+
+        if (lastHovered == hoverTarget)
+            return;
+
+        hoverTarget?.Hover();
+        lastHovered?.Unhover();
+
+        lastHovered = hoverTarget;
+    }
+
+    protected override bool OnMouseMove(MouseMoveEvent e)
+    {
+        // HACK: We really only want to allow interactivity iff this is the only hitobject selected
+        if (beatmap.SelectedHitObjects.Count == 1)
+            applySegmentHighlighting();
+
+        return base.OnMouseMove(e);
+    }
+
+
+    protected override void OnMouseUp(MouseUpEvent e)
+    {
+        if (beatmap.SelectedHitObjects.Count == 1)
+            applySegmentHighlighting(true);
+
+        base.OnMouseUp(e);
+    }
+
+    protected override bool OnHover(HoverEvent e)
+    {
+        // HACK: We really only want to allow interactivity iff this is the only hitobject selected
+        if (beatmap.SelectedHitObjects.Count == 1)
+            applySegmentHighlighting();
+
+        return base.OnHover(e);
+    }
+
+    protected override void OnHoverLost(HoverLostEvent e)
+    {
+        lastHovered?.Unhover();
+        lastHovered = null;
+
+        foreach (var item in slideSegments)
+            item.Alpha = 1;
     }
 }
