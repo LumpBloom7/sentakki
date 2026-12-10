@@ -40,11 +40,6 @@ public partial class SlidePlacementBlueprint : LanedPlacementBlueprint<Slide>, I
     private readonly SlideVisual commitedSlideVisual;
     private readonly SlideVisual activeSegmentVisual;
 
-    // Make sure that slides with no segments are considered invalid
-    protected override bool IsValidForPlacement
-        => base.IsValidForPlacement
-           && (PlacementActive is PlacementState.Waiting || committedSlideInfo.Segments.Count > 0);
-
     public SlidePlacementBlueprint()
     {
         Anchor = Anchor.Centre;
@@ -149,7 +144,10 @@ public partial class SlidePlacementBlueprint : LanedPlacementBlueprint<Slide>, I
                         return true;
 
                     case MouseButton.Right:
-                        EndPlacement(HitObject.SlideInfoList[0].Segments.Count > 0);
+                        if (committedSlideInfo.Segments.Count == 0)
+                            committedSlideInfo.Segments = [currentSegment];
+
+                        EndPlacement(true);
                         return true;
                 }
 
