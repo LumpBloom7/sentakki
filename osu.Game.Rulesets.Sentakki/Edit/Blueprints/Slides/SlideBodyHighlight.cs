@@ -131,9 +131,9 @@ public partial class SlideBodyHighlight : CompositeDrawable
     [Resolved]
     private EditorBeatmap beatmap { get; set; } = null!;
 
-    private void attemptHoverOverSegment()
+    private void applySegmentHighlighting(bool releasing = false)
     {
-        SlideSegmentHighlight? target = null;
+        SlideSegmentHighlight? hoverTarget = null;
         bool targetIsDragDot = false;
 
         foreach (var item in slideSegments.Reverse())
@@ -141,7 +141,7 @@ public partial class SlideBodyHighlight : CompositeDrawable
             // Any dragged segments is considered "hovered", which gets absolute priority
             if (item.IsDragged)
             {
-                target = item;
+                hoverTarget = item;
                 break;
             }
 
@@ -152,37 +152,57 @@ public partial class SlideBodyHighlight : CompositeDrawable
             // This can get overriden by any dragged segment if encountered later
             if (item.DragDotHovered && !targetIsDragDot)
             {
-                target = item;
+                hoverTarget = item;
                 targetIsDragDot = true;
             }
 
             // Pick the topmost item otherwise
-            target ??= item;
+            hoverTarget ??= item;
         }
 
-        if (lastHovered == target)
+        // Decrease opacity of slide segments that aren't being targeted, so the targetted one is better shown
+        foreach (var item in slideSegments)
+        {
+            if (item == hoverTarget)
+                item.Alpha = 1f;
+            else if (!releasing && (hoverTarget?.IsDragged ?? false))
+                item.Alpha = 0.15f;
+            else
+                item.Alpha = 0.3f;
+        }
+
+        if (lastHovered == hoverTarget)
             return;
 
+        hoverTarget?.Hover();
         lastHovered?.Unhover();
-        target?.Hover();
 
-        lastHovered = target;
+        lastHovered = hoverTarget;
     }
 
     protected override bool OnMouseMove(MouseMoveEvent e)
     {
         // HACK: We really only want to allow interactivity iff this is the only hitobject selected
         if (beatmap.SelectedHitObjects.Count == 1)
-            attemptHoverOverSegment();
+            applySegmentHighlighting();
 
         return base.OnMouseMove(e);
+    }
+
+
+    protected override void OnMouseUp(MouseUpEvent e)
+    {
+        if (beatmap.SelectedHitObjects.Count == 1)
+            applySegmentHighlighting(true);
+
+        base.OnMouseUp(e);
     }
 
     protected override bool OnHover(HoverEvent e)
     {
         // HACK: We really only want to allow interactivity iff this is the only hitobject selected
         if (beatmap.SelectedHitObjects.Count == 1)
-            attemptHoverOverSegment();
+            applySegmentHighlighting();
 
         return base.OnHover(e);
     }
@@ -191,5 +211,8 @@ public partial class SlideBodyHighlight : CompositeDrawable
     {
         lastHovered?.Unhover();
         lastHovered = null;
+
+        foreach (var item in slideSegments)
+            item.Alpha = 1;
     }
 }
