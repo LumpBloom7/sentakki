@@ -123,9 +123,14 @@ public partial class SlideSelectionBlueprint : SentakkiSelectionBlueprint<Slide,
                 break;
         }
 
-        if (slideBodyHighlight is null)
-            return;
+        foreach (var s in DrawableObject.SlideBodies)
+        {
+            if (IsSelected)
+                s.Hide();
+            else
+                s.Show();
+        }
 
-        slideBodyHighlight.UpdateFrom(DrawableObject.SlideBodies[0]);
+        slideBodyHighlight?.UpdateFrom(DrawableObject.SlideBodies[0]);
     }
 }
