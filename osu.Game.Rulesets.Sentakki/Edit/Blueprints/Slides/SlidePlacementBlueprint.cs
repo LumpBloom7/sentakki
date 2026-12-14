@@ -144,9 +144,6 @@ public partial class SlidePlacementBlueprint : LanedPlacementBlueprint<Slide>, I
                         return true;
 
                     case MouseButton.Right:
-                        if (committedSlideInfo.Segments.Count == 0)
-                            committedSlideInfo.Segments = [currentSegment];
-
                         EndPlacement(true);
                         return true;
                 }
@@ -243,6 +240,11 @@ public partial class SlidePlacementBlueprint : LanedPlacementBlueprint<Slide>, I
 
     public override void EndPlacement(bool commit)
     {
+        // If the user ends/commits to the placement, but didn't commit any segments, assume the current segment is the only one
+        // Helps the ergonomics when making slides with a single segment
+        if (commit && committedSlideInfo.Segments.Count == 0)
+            committedSlideInfo.Segments = [currentSegment];
+
         base.EndPlacement(commit);
 
         // Return the chevrons to the pool when placement ends
