@@ -297,8 +297,6 @@ public partial class SlideSegmentHighlight : CompositeDrawable, IHasContextMenu
         return true;
     }
 
-    protected override void OnDrag(DragEvent e) => handleDragEvent(e.ScreenSpaceMousePosition);
-
     private bool dragOccured;
 
     protected override bool OnDragStart(DragStartEvent e)
@@ -308,6 +306,43 @@ public partial class SlideSegmentHighlight : CompositeDrawable, IHasContextMenu
 
         dragOccured = true;
         return true;
+    }
+
+    protected override void OnDrag(DragEvent e)
+    {
+        if (!IsPresent)
+            return;
+
+        var localMousePosition = ToLocalSpace(e.ScreenSpaceMousePosition);
+
+        float angle = OriginPosition.AngleTo(localMousePosition) - 22.5f;
+
+        int lane = (int)Math.Round(angle / 45);
+
+        int normalisedLane = SentakkiExtensions.NormalizeLaneNumber(lane);
+
+        // Special QOL handling to change circle slide direction based on drag direction
+        if (segment.Shape is PathShape.Circle)
+        {
+            var previousMousePosition = ToLocalSpace(e.ScreenSpaceLastMousePosition);
+            float previousAngle = OriginPosition.AngleTo(previousMousePosition) - 22.5f;
+
+            float angleDelta = MathExtensions.AngleDelta(previousAngle, angle);
+
+            // Only attempt mirroring the circle if the mouse angle crosses over 0
+            if (Math.Abs(angle) < Math.Abs(angleDelta))
+            {
+                switch (angleDelta)
+                {
+                    case > 0 when segment.Mirrored: // Mouse is moving clockwise while slide is counter-clockwise
+                    case < 0 when !segment.Mirrored: // Mouse is moving counter-clockwise while slide is clockwise
+                        mirrorSegment();
+                        break;
+                }
+            }
+        }
+
+        changeEndLane(normalisedLane);
     }
 
     protected override void OnMouseUp(MouseUpEvent e)
@@ -332,19 +367,5 @@ public partial class SlideSegmentHighlight : CompositeDrawable, IHasContextMenu
     {
         Colour = Color4.White;
         dragDot.ScaleTo(1.0f, 100);
-    }
-
-    private void handleDragEvent(Vector2 screenSpacePosition)
-    {
-        if (!IsPresent)
-            return;
-
-        var localMousePosition = ToLocalSpace(screenSpacePosition);
-
-        float angle = OriginPosition.AngleTo(localMousePosition);
-
-        int lane = (int)Math.Round((angle - 22.5f) / 45);
-
-        changeEndLane(SentakkiExtensions.NormalizeLaneNumber(lane));
     }
 }
