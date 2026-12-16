@@ -1,13 +1,10 @@
-using System;
 using osu.Framework.Allocation;
-using osu.Framework.Audio.Track;
 using osu.Framework.Bindables;
 using osu.Framework.Graphics;
+using osu.Framework.Graphics.Containers;
 using osu.Framework.Utils;
 using osu.Game.Beatmaps;
-using osu.Game.Beatmaps.ControlPoints;
 using osu.Game.Graphics;
-using osu.Game.Graphics.Containers;
 using osu.Game.Rulesets.Sentakki.Configuration;
 using osu.Game.Skinning;
 using osuTK;
@@ -15,7 +12,7 @@ using osuTK.Graphics;
 
 namespace osu.Game.Rulesets.Sentakki.Skinning.Legacy;
 
-public partial class LegacyPlayfieldRing : BeatSyncedContainer
+public partial class LegacyPlayfieldRing : CompositeDrawable
 {
     private Drawable ringDrawable = null!;
     private Drawable pulseRing = null!;
@@ -73,34 +70,6 @@ public partial class LegacyPlayfieldRing : BeatSyncedContainer
         ringColor.BindValueChanged(_ => updateColours(), true);
     }
 
-    private bool wasKiai;
-
-    protected override void Update()
-    {
-        base.Update();
-
-        if (EffectPoint.KiaiMode && !wasKiai)
-        {
-            bool isNearEffectPoint = Math.Abs(BeatSyncSource.Clock.CurrentTime - EffectPoint.Time) < 500;
-
-            if (isNearEffectPoint)
-                Pulse(BeatSyncSource.CurrentAmplitudes.Average);
-        }
-
-        wasKiai = EffectPoint.KiaiMode;
-    }
-
-    protected override void OnNewBeat(int beatIndex, TimingControlPoint timingPoint, EffectControlPoint effectPoint, ChannelAmplitudes amplitudes)
-    {
-        base.OnNewBeat(beatIndex, timingPoint, effectPoint, amplitudes);
-
-        if (!effectPoint.KiaiMode)
-            return;
-
-        if (((beatIndex * 4) % timingPoint.TimeSignature.Numerator) == 0)
-            Pulse(amplitudes.Average);
-    }
-
     [Resolved]
     private OsuColour colours { get; set; } = null!;
 
@@ -126,12 +95,5 @@ public partial class LegacyPlayfieldRing : BeatSyncedContainer
                 this.FadeColour(Color4.White, 200);
                 break;
         }
-    }
-
-    public void Pulse(float amplitude = 1)
-    {
-        pulseRing.FinishTransforms();
-        pulseRing.ClearTransforms();
-        pulseRing.ScaleTo(1).FadeTo(0.5f * amplitude).ScaleTo(1.06f, 200).FadeOut(200);
     }
 }

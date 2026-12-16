@@ -1,15 +1,12 @@
 using System;
 using osu.Framework.Allocation;
-using osu.Framework.Audio.Track;
 using osu.Framework.Bindables;
 using osu.Framework.Graphics;
 using osu.Framework.Graphics.Containers;
 using osu.Framework.Graphics.UserInterface;
 using osu.Framework.Utils;
 using osu.Game.Beatmaps;
-using osu.Game.Beatmaps.ControlPoints;
 using osu.Game.Graphics;
-using osu.Game.Graphics.Containers;
 using osu.Game.Rulesets.Sentakki.Configuration;
 using osu.Game.Rulesets.Sentakki.Extensions;
 using osu.Game.Rulesets.Sentakki.Objects.Drawables.Pieces;
@@ -20,10 +17,9 @@ using osuTK.Graphics;
 
 namespace osu.Game.Rulesets.Sentakki.Skinning.Default;
 
-public partial class PlayfieldRing : BeatSyncedContainer
+public partial class PlayfieldRing : CompositeDrawable
 {
     private readonly Container spawnIndicator;
-    private readonly Drawable pulseRing;
 
     public override bool RemoveCompletedTransforms => true;
 
@@ -35,16 +31,6 @@ public partial class PlayfieldRing : BeatSyncedContainer
 
         InternalChildren =
         [
-            pulseRing = new CircularProgress
-            {
-                Anchor = Anchor.Centre,
-                Origin = Anchor.Centre,
-                Size = new Vector2(608),
-                Colour = Color4.White,
-                InnerRadius = 12f / 304f,
-                Progress = 1,
-                Alpha = 0,
-            },
             new CircularProgress
             {
                 Anchor = Anchor.Centre,
@@ -123,34 +109,6 @@ public partial class PlayfieldRing : BeatSyncedContainer
         ringColor.BindValueChanged(_ => updateColours(), true);
     }
 
-    private bool wasKiai;
-
-    protected override void Update()
-    {
-        base.Update();
-
-        if (EffectPoint.KiaiMode && !wasKiai)
-        {
-            bool isNearEffectPoint = Math.Abs(BeatSyncSource.Clock.CurrentTime - EffectPoint.Time) < 500;
-
-            if (isNearEffectPoint)
-                Pulse(BeatSyncSource.CurrentAmplitudes.Average);
-        }
-
-        wasKiai = EffectPoint.KiaiMode;
-    }
-
-    protected override void OnNewBeat(int beatIndex, TimingControlPoint timingPoint, EffectControlPoint effectPoint, ChannelAmplitudes amplitudes)
-    {
-        base.OnNewBeat(beatIndex, timingPoint, effectPoint, amplitudes);
-
-        if (!effectPoint.KiaiMode)
-            return;
-
-        if (((beatIndex * 4) % timingPoint.TimeSignature.Numerator) == 0)
-            Pulse(amplitudes.Average);
-    }
-
     [Resolved]
     private OsuColour colours { get; set; } = null!;
 
@@ -179,11 +137,5 @@ public partial class PlayfieldRing : BeatSyncedContainer
                 this.FadeColour(Color4.White, 200);
                 break;
         }
-    }
-
-    public void Pulse(float amplitude = 1)
-    {
-        pulseRing.FinishTransforms();
-        pulseRing.ScaleTo(1).FadeTo(0.5f * amplitude).ScaleTo(1.06f, 200).FadeOut(200);
     }
 }
