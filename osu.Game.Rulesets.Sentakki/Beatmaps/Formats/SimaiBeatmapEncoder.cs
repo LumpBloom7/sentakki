@@ -156,6 +156,9 @@ public class SimaiBeatmapEncoder
             {
                 var hitobjects = hog.HitObjects;
 
+                var effectPoint = Beatmap.ControlPointInfo.EffectPointAt(group.Time);
+                bool kiai = (effectPoint.KiaiMode && Math.Abs(effectPoint.Time - group.Time) < 5);
+
                 for (int j = 0; j < hitobjects.Length; ++j)
                 {
                     var hitobject = hitobjects[j];
@@ -165,8 +168,8 @@ public class SimaiBeatmapEncoder
                         Tap t => TapToString(t),
                         Hold h => HoldToString(h),
                         Slide s => SlideToString(s),
-                        Touch tc => TouchToString(tc),
-                        TouchHold th => TouchHoldToString(th),
+                        Touch tc => TouchToString(tc, kiai),
+                        TouchHold th => TouchHoldToString(th, kiai),
                         _ => ""
                     };
 
@@ -275,12 +278,12 @@ public class SimaiBeatmapEncoder
         }
     }
 
-    protected static string TouchToString(Touch touch) => $"{positionMappingFor(touch.Position)}{(touch.Break ? "b" : "")}{(touch.Ex ? "x" : "")}";
+    protected static string TouchToString(Touch touch, bool kiai) => $"{positionMappingFor(touch.Position)}{(touch.Break ? "b" : "")}{(touch.Ex ? "x" : "")}{(kiai ? "f" : "")}";
 
     private static string positionMappingFor(Vector2 position) => touch_position_mapping.MinBy(kv => Vector2.DistanceSquared(position, kv.Key)).Value;
 
-    protected static string TouchHoldToString(TouchHold touchHold) =>
-        Invariant($"{positionMappingFor(touchHold.Position)}h{(touchHold.Break ? "b" : "")}[#{touchHold.Duration / 1000:F3}]");
+    protected static string TouchHoldToString(TouchHold touchHold, bool kiai) =>
+        Invariant($"{positionMappingFor(touchHold.Position)}h{(touchHold.Break ? "b" : "")}{(kiai ? "f" : "")}[#{touchHold.Duration / 1000:F3}]");
 
     public void SerializeToFile()
     {
