@@ -44,7 +44,7 @@ public partial class LegacyPlayfieldRing : BeatSyncedContainer
         ringDrawable.Anchor = Anchor.Centre;
         ringDrawable.Origin = Anchor.Centre;
 
-        pulseRing = skin.GetAnimation("sentakki/playfield-ring-pulse", false, false, true, "/")
+        pulseRing = skin.GetAnimation("sentakki/playfield-ring-pulse", true, true, true, "/")
                     ?? skin.GetAnimation("sentakki/playfield-ring", true, true, true, "/")!;
         pulseRing.RelativeSizeAxes = Axes.Both;
         pulseRing.Size = new Vector2(1.0133333f);
