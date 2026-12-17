@@ -53,12 +53,12 @@ public partial class LegacySentakkiJudgementPiece : CompositeDrawable, IAnimatab
             RelativeSizeAxes = Axes.Both,
         });
 
-        timingIndicatorDrawableEarly = skin.GetAnimation("sentakki/judgements/early", true, false);
+        timingIndicatorDrawableEarly = skin.GetAnimation("sentakki/judgements/early", true, false, true, "/");
 
         if (timingIndicatorDrawableEarly is not null)
             timingIndicatorContainer.Add(timingIndicatorDrawableEarly);
 
-        timingIndicatorDrawableLate = skin.GetAnimation("sentakki/judgements/late", true, false);
+        timingIndicatorDrawableLate = skin.GetAnimation("sentakki/judgements/late", true, false, true, "/");
 
         if (timingIndicatorDrawableLate is not null)
             timingIndicatorContainer.Add(timingIndicatorDrawableLate);

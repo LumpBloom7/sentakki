@@ -14,7 +14,7 @@ public class SentakkiLegacySkinTransformer(ISkin skin) : LegacySkinTransformer(s
             case SkinComponentLookup<HitResult> resultComponent:
                 var result = resultComponent.Component;
 
-                Drawable? drawable = Skin.GetAnimation($"sentakki/judgements/{result.GetDisplayNameForSentakkiResult().ToLowerInvariant()}", true, false, animationSeparator: "/");
+                Drawable? drawable = Skin.GetAnimation($"sentakki/judgements/{result.GetDisplayNameForSentakkiResult().ToLowerInvariant()}", true, false, true, "/");
 
                 if (drawable is null)
                     return null;
