@@ -131,7 +131,6 @@ public class QuantizedSimaiBeatmapEncoder : SimaiBeatmapEncoder
                 StringBuilder hitObjectGroupBuilder = new StringBuilder();
 
                 var effectControlPoint = Beatmap.ControlPointInfo.EffectPointAt(hitObjectGroup.Time);
-                bool kiai = effectControlPoint.KiaiMode && Math.Abs(effectControlPoint.Time - hitObjectGroup.Time) < 5;
 
                 // This is locked in
                 for (int k = 0; k < hitObjectGroup.HitObjects.Count; ++k)
@@ -143,8 +142,8 @@ public class QuantizedSimaiBeatmapEncoder : SimaiBeatmapEncoder
                         Tap t => TapToString(t),
                         Hold h => HoldToString(h),
                         Slide s => SlideToString(s),
-                        Touch tc => TouchToString(tc, kiai),
-                        TouchHold th => TouchHoldToString(th, kiai),
+                        Touch tc => TouchToString(tc, effectControlPoint.KiaiMode && Math.Abs(effectControlPoint.Time - tc.StartTime) < 5),
+                        TouchHold th => TouchHoldToString(th, effectControlPoint.KiaiMode && Math.Abs(effectControlPoint.Time - th.EndTime) < 5),
                         _ => ""
                     };
                     hitObjectGroupBuilder.Append(hitObjectString);

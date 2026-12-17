@@ -157,7 +157,6 @@ public class SimaiBeatmapEncoder
                 var hitobjects = hog.HitObjects;
 
                 var effectPoint = Beatmap.ControlPointInfo.EffectPointAt(group.Time);
-                bool kiai = (effectPoint.KiaiMode && Math.Abs(effectPoint.Time - group.Time) < 5);
 
                 for (int j = 0; j < hitobjects.Length; ++j)
                 {
@@ -168,8 +167,8 @@ public class SimaiBeatmapEncoder
                         Tap t => TapToString(t),
                         Hold h => HoldToString(h),
                         Slide s => SlideToString(s),
-                        Touch tc => TouchToString(tc, kiai),
-                        TouchHold th => TouchHoldToString(th, kiai),
+                        Touch tc => TouchToString(tc, effectPoint.KiaiMode && Math.Abs(effectPoint.Time - tc.StartTime) < 5),
+                        TouchHold th => TouchHoldToString(th, effectPoint.KiaiMode && Math.Abs(effectPoint.Time - th.EndTime) < 5),
                         _ => ""
                     };
 
