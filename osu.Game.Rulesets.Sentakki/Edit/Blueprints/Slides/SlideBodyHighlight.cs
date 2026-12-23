@@ -163,7 +163,7 @@ public partial class SlideBodyHighlight : CompositeDrawable
         // Decrease opacity of slide segments that aren't being targeted, so the targetted one is better shown
         foreach (var item in slideSegments)
         {
-            if (item == hoverTarget)
+            if (item == hoverTarget || slideBodyInfo.Segments.Count == 1)
                 item.Alpha = 1f;
             else if (!releasing && (hoverTarget?.IsDragged ?? false))
                 item.Alpha = 0.15f;
