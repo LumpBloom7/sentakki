@@ -143,7 +143,7 @@ public partial class SentakkiHitObjectInspector : CompositeDrawable
         addValue(new SelfUpdatingInspectorEntry(() => $"{duration.Duration:#,0.##} ms"));
         addValue(new SelfUpdatingInspectorEntry(() => $"({duration.Duration / beatLength:0.##} beats)"));
 
-        if (hitObject is not Slide s)
+        if (hitObject is not Slide s || s.SlideInfoList.Count != 1)
             return;
 
         addHeader("Wait duration");
@@ -205,14 +205,21 @@ public partial class SentakkiHitObjectInspector : CompositeDrawable
         if (hitObject is not Slide s)
             return;
 
-        if (s.SlideInfoList.Count != 1)
+        switch (s.SlideInfoList.Count)
         {
-            addHeader("Slide bodies");
-            addValue($"{s.SlideInfoList.Count}");
-        }
+            case 0:
+                return;
 
-        addHeader("Segments");
-        addValue(new SlideBodyInspectorSection(s, s.SlideInfoList[0]));
+            case 1:
+                addHeader("Segments");
+                addValue(new SlideBodyInspectorSection(s, s.SlideInfoList[0]));
+                break;
+
+            default:
+                addHeader("Slide bodies");
+                addValue($"{s.SlideInfoList.Count}");
+                break;
+        }
     }
 
     private void addHeader(string header) => inspectorText.AddParagraph($"{header}: ", s =>
