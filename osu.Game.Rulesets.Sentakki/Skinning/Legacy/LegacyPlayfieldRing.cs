@@ -38,19 +38,19 @@ public partial class LegacyPlayfieldRing : BeatSyncedContainer
     [BackgroundDependencyLoader]
     private void load(SentakkiRulesetConfigManager? settings, IBeatmap? beatmap, BeatmapDifficultyCache? difficultyCache)
     {
-        // If we get here, we know the assets exist
-        pulseRing = skin.GetAnimation("sentakki/playfield-ring", true, true, true, "/")!;
-        pulseRing.RelativeSizeAxes = Axes.Both;
-        pulseRing.Size = new Vector2(1.0133333f);
-        pulseRing.Anchor = Anchor.Centre;
-        pulseRing.Origin = Anchor.Centre;
-        pulseRing.Alpha = 0;
-
         ringDrawable = skin.GetAnimation("sentakki/playfield-ring", true, true, true, "/")!;
         ringDrawable.RelativeSizeAxes = Axes.Both;
         ringDrawable.Size = Vector2.One;
         ringDrawable.Anchor = Anchor.Centre;
         ringDrawable.Origin = Anchor.Centre;
+
+        pulseRing = skin.GetAnimation("sentakki/playfield-ring-pulse", true, true, true, "/")
+                    ?? skin.GetAnimation("sentakki/playfield-ring", true, true, true, "/")!;
+        pulseRing.RelativeSizeAxes = Axes.Both;
+        pulseRing.Size = new Vector2(1.0133333f);
+        pulseRing.Anchor = Anchor.Centre;
+        pulseRing.Origin = Anchor.Centre;
+        pulseRing.Alpha = 0;
 
         InternalChildren =
         [

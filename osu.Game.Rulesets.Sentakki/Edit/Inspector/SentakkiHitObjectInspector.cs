@@ -138,25 +138,21 @@ public partial class SentakkiHitObjectInspector : CompositeDrawable
             return;
 
         double beatLength = editorBeatmap.ControlPointInfo.TimingPointAt(hitObject.StartTime).BeatLength;
-        double durationInBeats = duration.Duration / beatLength;
 
         addHeader("Duration");
         addValue(new SelfUpdatingInspectorEntry(() => $"{duration.Duration:#,0.##} ms"));
-        addValue(new SelfUpdatingInspectorEntry(() => $"({durationInBeats:0.##} beats)"));
+        addValue(new SelfUpdatingInspectorEntry(() => $"({duration.Duration / beatLength:0.##} beats)"));
 
-        if (hitObject is not Slide s)
+        if (hitObject is not Slide s || s.SlideInfoList.Count != 1)
             return;
-
-        double waitDurationInBeats = s.SlideInfoList[0].EffectiveWaitDuration / beatLength;
-        double movementDurationInBeats = s.SlideInfoList[0].EffectiveMovementDuration / beatLength;
 
         addHeader("Wait duration");
         addValue(new SelfUpdatingInspectorEntry(() => $"{s.SlideInfoList[0].EffectiveWaitDuration:#,0.##} ms"));
-        addValue(new SelfUpdatingInspectorEntry(() => $"({waitDurationInBeats:0.##} beats)"));
+        addValue(new SelfUpdatingInspectorEntry(() => $"({s.SlideInfoList[0].EffectiveWaitDuration / beatLength:0.##} beats)"));
 
         addHeader("Movement duration");
         addValue(new SelfUpdatingInspectorEntry(() => $"{s.SlideInfoList[0].EffectiveMovementDuration:#,0.##} ms"));
-        addValue(new SelfUpdatingInspectorEntry(() => $"({movementDurationInBeats:0.##} beats)"));
+        addValue(new SelfUpdatingInspectorEntry(() => $"({s.SlideInfoList[0].EffectiveMovementDuration / beatLength:0.##} beats)"));
     }
 
     private void addModifierInformation(SentakkiHitObject hitObject)
@@ -209,14 +205,21 @@ public partial class SentakkiHitObjectInspector : CompositeDrawable
         if (hitObject is not Slide s)
             return;
 
-        if (s.SlideInfoList.Count != 1)
+        switch (s.SlideInfoList.Count)
         {
-            addHeader("Slide bodies");
-            addValue($"{s.SlideInfoList.Count}");
-        }
+            case 0:
+                return;
 
-        addHeader("Segments");
-        addValue(new SlideBodyInspectorSection(s, s.SlideInfoList[0]));
+            case 1:
+                addHeader("Segments");
+                addValue(new SlideBodyInspectorSection(s, s.SlideInfoList[0]));
+                break;
+
+            default:
+                addHeader("Slide bodies");
+                addValue($"{s.SlideInfoList.Count}");
+                break;
+        }
     }
 
     private void addHeader(string header) => inspectorText.AddParagraph($"{header}: ", s =>

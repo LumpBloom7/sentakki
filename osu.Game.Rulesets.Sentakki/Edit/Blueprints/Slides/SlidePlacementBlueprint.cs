@@ -40,11 +40,6 @@ public partial class SlidePlacementBlueprint : LanedPlacementBlueprint<Slide>, I
     private readonly SlideVisual commitedSlideVisual;
     private readonly SlideVisual activeSegmentVisual;
 
-    // Make sure that slides with no segments are considered invalid
-    protected override bool IsValidForPlacement
-        => base.IsValidForPlacement
-           && (PlacementActive is PlacementState.Waiting || committedSlideInfo.Segments.Count > 0);
-
     public SlidePlacementBlueprint()
     {
         Anchor = Anchor.Centre;
@@ -149,7 +144,7 @@ public partial class SlidePlacementBlueprint : LanedPlacementBlueprint<Slide>, I
                         return true;
 
                     case MouseButton.Right:
-                        EndPlacement(HitObject.SlideInfoList[0].Segments.Count > 0);
+                        EndPlacement(true);
                         return true;
                 }
 
@@ -245,6 +240,11 @@ public partial class SlidePlacementBlueprint : LanedPlacementBlueprint<Slide>, I
 
     public override void EndPlacement(bool commit)
     {
+        // If the user ends/commits to the placement, but didn't commit any segments, assume the current segment is the only one
+        // Helps the ergonomics when making slides with a single segment
+        if (commit && committedSlideInfo.Segments.Count == 0)
+            committedSlideInfo.Segments = [currentSegment];
+
         base.EndPlacement(commit);
 
         // Return the chevrons to the pool when placement ends
