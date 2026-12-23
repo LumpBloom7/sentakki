@@ -189,7 +189,6 @@ public partial class SlideBodyHighlight : CompositeDrawable
         return base.OnMouseMove(e);
     }
 
-
     protected override void OnMouseUp(MouseUpEvent e)
     {
         if (beatmap.SelectedHitObjects.Count == 1)
