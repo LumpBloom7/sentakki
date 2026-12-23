@@ -15,6 +15,8 @@ using osu.Game.Beatmaps;
 using osu.Game.Configuration;
 using osu.Game.Graphics;
 using osu.Game.Graphics.Containers;
+using osu.Game.Localisation;
+using osu.Game.Online.Placeholders;
 using osu.Game.Overlays.Settings;
 using osu.Game.Rulesets.Configuration;
 using osu.Game.Rulesets.Difficulty;
@@ -40,6 +42,7 @@ using osu.Game.Rulesets.UI;
 using osu.Game.Scoring;
 using osu.Game.Screens.Edit.Setup;
 using osu.Game.Screens.Ranking.Statistics;
+using osu.Game.Screens.RankingV2.Extended;
 using osu.Game.Skinning;
 using osuTK;
 using osuTK.Graphics;
@@ -237,6 +240,51 @@ public partial class SentakkiRuleset : Ruleset
             new UnstableRate(score.HitEvents)
         ]), true)
     ];
+
+    public override ExtendedRankingRulesetContent CreateStatisticsForResults(IScoreInfo score, IBeatmap playableBeatmap)
+    {
+        IEnumerable<Drawable> leftColumn()
+        {
+            if (score is IScoreWithReplayData scoreWithReplayData)
+                yield return new TimingStatisticsPanel(scoreWithReplayData);
+        }
+
+        IEnumerable<Drawable> rightColumn()
+        {
+            if (score is not IScoreWithReplayData scoreWithReplayData || scoreWithReplayData.HitEvents.Count == 0)
+            {
+                yield return new MessagePlaceholder(ResultsScreenStrings.NoReplayDataPlaceholder)
+                {
+                    AutoSizeAxes = Axes.None,
+                    Height = 300,
+                };
+
+                yield break;
+            }
+
+            yield return new StatisticItemPanel(SentakkiStatisticsStrings.JudgementChart)
+            {
+                Child = new JudgementChart([.. scoreWithReplayData.HitEvents.Where(e => e.HitObject is SentakkiHitObject)])
+                {
+                    RelativeSizeAxes = Axes.X,
+                    Size = new Vector2(1, 200)
+                }
+            };
+            yield return new StatisticItemPanel(ResultsScreenStrings.TimingDistributionGraphPanelHeader)
+            {
+                Child = new HitEventTimingDistributionGraph(scoreWithReplayData.HitEvents)
+                {
+                    RelativeSizeAxes = Axes.X,
+                    Height = 100,
+                },
+            };
+        }
+
+        return new ExtendedRankingRulesetContent(
+            LeftColumn: leftColumn,
+            RightColumn: rightColumn);
+    }
+
 
     public override Drawable CreateIcon() =>
         new ConstrainedIconContainer
